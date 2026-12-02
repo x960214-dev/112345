@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宜大學生「潮流服飾」消費動機與趨勢互動簡報</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #ffffff;
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-light: #eff6ff;
+            --teal: #0d9488;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            background-color: #cbd5e1;
+            color: var(--text-main);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        /* 隱藏原生狀態控制按鈕 */
+        input.slide-radio, input.state-ctrl {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 16:9 簡報外框容器 */
+        .deck-container {
+            width: 100%;
+            max-width: 1060px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #94a3b8;
+        }
+
+        /* 頂部簡報導覽列 */
+        .deck-topbar {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .deck-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .deck-title .badge {
+            background: var(--accent);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .slide-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .slide-tab {
+            background: rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s;
+        }
+
+        /* 投影片主畫面（單頁簡報模式） */
+        .slide-viewport {
+            min-height: 540px;
+            position: relative;
+            background: #ffffff;
+        }
+
+        .slide-page {
+            display: none;
+            padding: 36px 44px;
+            min-height: 540px;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 768px) {
+            .slide-page {
+                padding: 24px 20px;
+                min-height: auto;
+            }
+        }
+
+        /* 純 CSS 控制顯示哪一頁投影片 */
+        #s1:checked ~ .deck-container .page-1,
+        #s2:checked ~ .deck-container .page-2,
+        #s3:checked ~ .deck-container .page-3,
+        #s4:checked ~ .deck-container .page-4,
+        #s5:checked ~ .deck-container .page-5,
+        #s6:checked ~ .deck-container .page-6 {
+            display: flex;
+        }
+
+        /* 頂部對應分頁亮起 */
+        #s1:checked ~ .deck-container label[for="s1"].slide-tab,
+        #s2:checked ~ .deck-container label[for="s2"].slide-tab,
+        #s3:checked ~ .deck-container label[for="s3"].slide-tab,
+        #s4:checked ~ .deck-container label[for="s4"].slide-tab,
+        #s5:checked ~ .deck-container label[for="s5"].slide-tab,
+        #s6:checked ~ .deck-container label[for="s6"].slide-tab {
+            background: #ffffff;
+            color: var(--primary);
+            border-color: #ffffff;
+        }
+
+        /* 底部「上一頁 / 下一頁」控制列 */
+        .deck-footer {
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-group {
+            display: none;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #s1:checked ~ .deck-container .footer-1,
+        #s2:checked ~ .deck-container .footer-2,
+        #s3:checked ~ .deck-container .footer-3,
+        #s4:checked ~ .deck-container .footer-4,
+        #s5:checked ~ .deck-container .footer-5,
+        #s6:checked ~ .deck-container .footer-6 {
+            display: flex;
+        }
+
+        .nav-arrow {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 9px 20px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            display: inline-block;
+        }
+
+        .nav-arrow.disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: default;
+        }
+
+        .page-counter {
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* 投影片頁首 */
+        .slide-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .slide-header h2 {
+            font-size: 1.45rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .num-tag {
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.85rem;
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+
+        /* 第 1 頁封面樣式 */
+        .page-1 {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #0f766e 100%);
+            color: #ffffff;
+        }
+
+        .cover-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+        }
+
+        .page-1 h1 {
+            font-size: 2.2rem;
+            line-height: 1.3;
+            margin-bottom: 14px;
+        }
+
+        .page-1 p.desc {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            max-width: 720px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            .page-1 h1 { font-size: 1.65rem; }
+        }
+
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+
+        .kpi-card .big {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+
+        .kpi-card .sub {
+            font-size: 0.88rem;
+            color: #e2e8f0;
+            margin-top: 4px;
+        }
+
+        /* 雙欄卡片 */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+            align-items: stretch;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .box-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .box-card h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        .box-card ul {
+            padding-left: 20px;
+        }
+
+        .box-card li {
+            margin-bottom: 10px;
+        }
+
+        /* 圖表互動按鈕列 */
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .filter-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .opt-btn {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid #cbd5e1;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* 長條圖純 CSS 切換 */
+        .bar-view, .bar-note { display: none; }
+
+        #b-all:checked ~ .filter-row label[for="b-all"],
+        #b-com:checked ~ .filter-row label[for="b-com"],
+        #b-drm:checked ~ .filter-row label[for="b-drm"] {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        #b-all:checked ~ .chart-box .v-all,
+        #b-com:checked ~ .chart-box .v-com,
+        #b-drm:checked ~ .chart-box .v-drm {
+            display: block;
+        }
+
+        #b-all:checked ~ .n-all,
+        #b-com:checked ~ .n-com,
+        #b-drm:checked ~ .n-drm {
+            display: block;
+        }
+
+        /* 圓餅圖純 CSS 切換 */
+        .pie-view, .pie-note { display: none; }
+
+        #p-all:checked ~ .filter-row label[for="p-all"],
+        #p-jac:checked ~ .filter-row label[for="p-jac"],
+        #p-tee:checked ~ .filter-row label[for="p-tee"] {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        #p-all:checked ~ .chart-box .v-all,
+        #p-jac:checked ~ .chart-box .v-jac,
+        #p-tee:checked ~ .chart-box .v-tee {
+            display: block;
+        }
+
+        #p-all:checked ~ .n-all,
+        #p-jac:checked ~ .n-jac,
+        #p-tee:checked ~ .n-tee {
+            display: block;
+        }
+
+        .chart-box {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        svg.chart-svg {
+            width: 100%;
+            height: auto;
+            max-height: 265px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .insight-bar {
+            background: var(--accent-light);
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 0 10px 10px 0;
+            font-size: 0.94rem;
+            color: #1e3a8a;
+        }
+
+        /* 第 5 頁互動 Q&A 與預算模擬 */
+        details.qa-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        details.qa-card summary {
+            background: #f8fafc;
+            padding: 13px 18px;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        details.qa-card summary::-webkit-details-marker { display: none; }
+        details.qa-card summary::after { content: "點擊展開 ▼"; font-size: 0.8rem; color: var(--accent); }
+        details.qa-card[open] summary::after { content: "點擊收合 ▲"; }
+
+        details.qa-card .qa-body {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border);
+            font-size: 0.96rem;
+        }
+
+        .sim-panel {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-top: 8px;
+        }
+
+        .sim-view { display: none; }
+
+        #m-low:checked ~ .filter-row label[for="m-low"],
+        #m-mid:checked ~ .filter-row label[for="m-mid"],
+        #m-high:checked ~ .filter-row label[for="m-high"] {
+            background: var(--teal);
+            color: #ffffff;
+            border-color: var(--teal);
+        }
+
+        #m-low:checked ~ .v-low,
+        #m-mid:checked ~ .v-mid,
+        #m-high:checked ~ .v-high {
+            display: grid;
+        }
+
+        .sim-grid {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 14px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .sim-grid { grid-template-columns: 1fr; }
+        }
+
+        .sim-col span { font-size: 0.82rem; color: var(--text-muted); }
+        .sim-col strong { display: block; font-size: 1.02rem; color: var(--teal); margin-top: 3px; }
+
+        /* 第 6 頁評量檢核四格 */
+        .eval-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .eval-grid { grid-template-columns: 1fr; }
+        }
+
+        .eval-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--teal);
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+        }
+
+        .eval-card strong {
+            display: block;
+            color: var(--primary);
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 純 CSS 簡報頁碼控制器（完全不依賴 JavaScript，任何預覽器皆可點擊翻頁） -->
+    <input type="radio" name="deckSlide" id="s1" class="slide-radio" checked>
+    <input type="radio" name="deckSlide" id="s2" class="slide-radio">
+    <input type="radio" name="deckSlide" id="s3" class="slide-radio">
+    <input type="radio" name="deckSlide" id="s4" class="slide-radio">
+    <input type="radio" name="deckSlide" id="s5" class="slide-radio">
+    <input type="radio" name="deckSlide" id="s6" class="slide-radio">
+
+    <div class="deck-container">
+        <!-- 頂部簡報導覽列 -->
+        <header class="deck-topbar">
+            <div class="deck-title">
+                <span class="badge">NIU 宜大統計專題</span>
+                <span>宜大學生潮流服飾趨勢互動簡報</span>
+            </div>
+            <div class="slide-tabs">
+                <label for="s1" class="slide-tab">1. 封面</label>
+                <label for="s2" class="slide-tab">2. 研究動機</label>
+                <label for="s3" class="slide-tab">3. 考量因素</label>
+                <label for="s4" class="slide-tab">4. 購買通路</label>
+                <label for="s5" class="slide-tab">5. 問題討論</label>
+                <label for="s6" class="slide-tab">6. 結論心得</label>
+            </div>
+        </header>
+
+        <!-- 投影片單頁視窗 -->
+        <main class="slide-viewport">
+
+            <!-- Slide 1: 封面 -->
+            <section class="slide-page page-1">
+                <div>
+                    <div class="cover-pill">國立宜蘭大學｜統計學 AI Prompt 視覺化專題報告</div>
+                    <h1>宜蘭大學學生「潮流服飾」<br>消費動機與購買通路趨勢分析</h1>
+                    <p class="desc">
+                        結合蘭陽多雨氣候特性與 Z 世代社群穿搭文化，透過互動式統計圖表洞察神農商圈與校園族群的潮流消費決策。
+                    </p>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="big">N = 120</div>
+                        <div class="sub">宜大各學院模擬問卷樣本數</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="big">74.2%</div>
+                        <div class="sub">重視「機能防風防雨＋街頭版型」</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="big">73.0%</div>
+                        <div class="sub">高度仰賴線上官網與社群選貨</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 2: 研究動機 -->
+            <section class="slide-page page-2">
+                <div>
+                    <div class="slide-header">
+                        <h2><span class="num-tag">01</span>研究動機：為什麼探討「宜大學生」的潮牌趨勢？</h2>
+                    </div>
+                    <div class="grid-2">
+                        <div class="box-card">
+                            <h3>🌧️ 宜蘭在地環境與通勤需求</h3>
+                            <ul>
+                                <li><strong>秋冬多雨潮濕：</strong>宜蘭秋冬東北季風盛行，宜大學生多以機車代步，促使「機能風（Gorpcore）」衝鋒衣、防潑水工裝褲成為校園主流。</li>
+                                <li><strong>跨縣市生活圈：</strong>距離台北信義、東區及中山商圈車程約 1 小時，學生兼具「線上搶購」與「週末赴北逛實體潮店」的雙重消費型態。</li>
+                            </ul>
+                        </div>
+                        <div class="box-card">
+                            <h3>🎯 研究目的與資料設計</h3>
+                            <ul>
+                                <li><strong>預算與風格的權衡：</strong>神農商圈周邊生活物價相對親民，大學生在有限零用錢下，如何分配「生活開銷」與「高單價潮流單品」？</li>
+                                <li><strong>視覺化決策分析：</strong>透過模擬 120 份宜大學生問卷，運用<strong>長條圖</strong>比較考量因素，並以<strong>圓餅圖</strong>分析購買通路佔比。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 3: 統計分析一（長條圖） -->
+            <section class="slide-page page-3">
+                <div>
+                    <div class="slide-header">
+                        <h2><span class="num-tag">02</span>統計分析一：宜大學生購買潮流服飾考量因素</h2>
+                    </div>
+
+                    <input type="radio" name="barGrp" id="b-all" class="state-ctrl" checked>
+                    <input type="radio" name="barGrp" id="b-com" class="state-ctrl">
+                    <input type="radio" name="barGrp" id="b-drm" class="state-ctrl">
+
+                    <div class="filter-row">
+                        <span class="filter-title">點擊切換樣本族群：</span>
+                        <label for="b-all" class="opt-btn">全校樣本 (N=120)</label>
+                        <label for="b-com" class="opt-btn">機車通勤族 (N=75)</label>
+                        <label for="b-drm" class="opt-btn">校內外住宿生 (N=45)</label>
+                    </div>
+
+                    <div class="chart-box">
+                        <div class="bar-view v-all">
+                            <svg class="chart-svg" viewBox="0 0 500 265" xmlns="http://www.w3.org/2000/svg">
+                                <g stroke="#e2e8f0" stroke-width="1">
+                                    <line x1="50" y1="220" x2="480" y2="220" /><line x1="50" y1="182" x2="480" y2="182" />
+                                    <line x1="50" y1="144" x2="480" y2="144" /><line x1="50" y1="106" x2="480" y2="106" />
+                                    <line x1="50" y1="68" x2="480" y2="68" /><line x1="50" y1="30" x2="480" y2="30" />
+                                </g>
+                                <g fill="#64748b" font-size="11" text-anchor="end" font-family="sans-serif">
+                                    <text x="42" y="224">0%</text><text x="42" y="186">20%</text><text x="42" y="148">40%</text>
+                                    <text x="42" y="110">60%</text><text x="42" y="72">80%</text><text x="42" y="34">100%</text>
+                                </g>
+                                <rect x="72" y="79" width="46" height="141" rx="6" fill="#0f172a" />
+                                <text x="95" y="71" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">74%</text>
+                                <text x="95" y="242" fill="#334155" font-size="11" text-anchor="middle">機能防潑水</text>
+
+                                <rect x="158" y="91" width="46" height="129" rx="6" fill="#2563eb" />
+                                <text x="181" y="83" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">68%</text>
+                                <text x="181" y="242" fill="#334155" font-size="11" text-anchor="middle">寬鬆版型</text>
+
+                                <rect x="244" y="115" width="46" height="105" rx="6" fill="#6366f1" />
+                                <text x="267" y="107" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">55%</text>
+                                <text x="267" y="242" fill="#334155" font-size="11" text-anchor="middle">品牌聯名</text>
+
+                                <rect x="330" y="129" width="46" height="91" rx="6" fill="#0d9488" />
+                                <text x="353" y="121" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">48%</text>
+                                <text x="353" y="242" fill="#334155" font-size="11" text-anchor="middle">社群穿搭</text>
+
+                                <rect x="416" y="142" width="46" height="78" rx="6" fill="#f59e0b" />
+                                <text x="439" y="134" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">41%</text>
+                                <text x="439" y="242" fill="#334155" font-size="11" text-anchor="middle">價格親民</text>
+                            </svg>
+                        </div>
+
+                        <div class="bar-view v-com">
+                            <svg class="chart-svg" viewBox="0 0 500 265" xmlns="http://www.w3.org/2000/svg">
+                                <g stroke="#e2e8f0" stroke-width="1">
+                                    <line x1="50" y1="220" x2="480" y2="220" /><line x1="50" y1="182" x2="480" y2="182" />
+                                    <line x1="50" y1="144" x2="480" y2="144" /><line x1="50" y1="106" x2="480" y2="106" />
+                                    <line x1="50" y1="68" x2="480" y2="68" /><line x1="50" y1="30" x2="480" y2="30" />
+                                </g>
+                                <g fill="#64748b" font-size="11" text-anchor="end" font-family="sans-serif">
+                                    <text x="42" y="224">0%</text><text x="42" y="186">20%</text><text x="42" y="148">40%</text>
+                                    <text x="42" y="110">60%</text><text x="42" y="72">80%</text><text x="42" y="34">100%</text>
+                                </g>
+                                <rect x="72" y="53" width="46" height="167" rx="6" fill="#0f172a" />
+                                <text x="95" y="45" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">88%</text>
+                                <text x="95" y="242" fill="#334155" font-size="11" text-anchor="middle">機能防潑水</text>
+
+                                <rect x="158" y="96" width="46" height="124" rx="6" fill="#2563eb" />
+                                <text x="181" y="88" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">65%</text>
+                                <text x="181" y="242" fill="#334155" font-size="11" text-anchor="middle">寬鬆版型</text>
+
+                                <rect x="244" y="123" width="46" height="97" rx="6" fill="#6366f1" />
+                                <text x="267" y="115" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">51%</text>
+                                <text x="267" y="242" fill="#334155" font-size="11" text-anchor="middle">品牌聯名</text>
+
+                                <rect x="330" y="136" width="46" height="84" rx="6" fill="#0d9488" />
+                                <text x="353" y="128" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">44%</text>
+                                <text x="353" y="242" fill="#334155" font-size="11" text-anchor="middle">社群穿搭</text>
+
+                                <rect x="416" y="146" width="46" height="74" rx="6" fill="#f59e0b" />
+                                <text x="439" y="138" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">39%</text>
+                                <text x="439" y="242" fill="#334155" font-size="11" text-anchor="middle">價格親民</text>
+                            </svg>
+                        </div>
+
+                        <div class="bar-view v-drm">
+                            <svg class="chart-svg" viewBox="0 0 500 265" xmlns="http://www.w3.org/2000/svg">
+                                <g stroke="#e2e8f0" stroke-width="1">
+                                    <line x1="50" y1="220" x2="480" y2="220" /><line x1="50" y1="182" x2="480" y2="182" />
+                                    <line x1="50" y1="144" x2="480" y2="144" /><line x1="50" y1="106" x2="480" y2="106" />
+                                    <line x1="50" y1="68" x2="480" y2="68" /><line x1="50" y1="30" x2="480" y2="30" />
+                                </g>
+                                <g fill="#64748b" font-size="11" text-anchor="end" font-family="sans-serif">
+                                    <text x="42" y="224">0%</text><text x="42" y="186">20%</text><text x="42" y="148">40%</text>
+                                    <text x="42" y="110">60%</text><text x="42" y="72">80%</text><text x="42" y="34">100%</text>
+                                </g>
+                                <rect x="72" y="121" width="46" height="99" rx="6" fill="#0f172a" />
+                                <text x="95" y="113" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">52%</text>
+                                <text x="95" y="242" fill="#334155" font-size="11" text-anchor="middle">機能防潑水</text>
+
+                                <rect x="158" y="81" width="46" height="139" rx="6" fill="#2563eb" />
+                                <text x="181" y="73" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">73%</text>
+                                <text x="181" y="242" fill="#334155" font-size="11" text-anchor="middle">寬鬆版型</text>
+
+                                <rect x="244" y="102" width="46" height="118" rx="6" fill="#6366f1" />
+                                <text x="267" y="94" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">62%</text>
+                                <text x="267" y="242" fill="#334155" font-size="11" text-anchor="middle">品牌聯名</text>
+
+                                <rect x="330" y="114" width="46" height="106" rx="6" fill="#0d9488" />
+                                <text x="353" y="106" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">56%</text>
+                                <text x="353" y="242" fill="#334155" font-size="11" text-anchor="middle">社群穿搭</text>
+
+                                <rect x="416" y="135" width="46" height="85" rx="6" fill="#f59e0b" />
+                                <text x="439" y="127" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">45%</text>
+                                <text x="439" y="242" fill="#334155" font-size="11" text-anchor="middle">價格親民</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="insight-bar bar-note n-all">
+                        <strong>📊 數據洞察（全校樣本）：</strong>受限於宜蘭多雨氣候，「機能防潑水（74%）」超越單純的品牌聯名，成為宜大學生挑選潮流外套與褲款的首要指標。
+                    </div>
+                    <div class="insight-bar bar-note n-com">
+                        <strong>🛵 數據洞察（機車通勤族）：</strong>每天騎車往返神農路與租屋處的學生，對「機能防潑水（88%）」需求極高，防風衝鋒衣幾乎是標準配備。
+                    </div>
+                    <div class="insight-bar bar-note n-drm">
+                        <strong>🏠 數據洞察（校內外住宿生）：</strong>步行上課比例高，對防雨需求較低，反而更重視「寬鬆街頭版型（73%）」與「品牌聯名話題（62%）」。
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 4: 統計分析二（圓餅圖） -->
+            <section class="slide-page page-4">
+                <div>
+                    <div class="slide-header">
+                        <h2><span class="num-tag">03</span>統計分析二：宜大學生潮流服飾主要購買通路</h2>
+                    </div>
+
+                    <input type="radio" name="pieGrp" id="p-all" class="state-ctrl" checked>
+                    <input type="radio" name="pieGrp" id="p-jac" class="state-ctrl">
+                    <input type="radio" name="pieGrp" id="p-tee" class="state-ctrl">
+
+                    <div class="filter-row">
+                        <span class="filter-title">點擊切換消費品項：</span>
+                        <label for="p-all" class="opt-btn">整體潮流單品</label>
+                        <label for="p-jac" class="opt-btn">高單價機能外套</label>
+                        <label for="p-tee" class="opt-btn">日常平價潮 T / 配件</label>
+                    </div>
+
+                    <div class="chart-box">
+                        <div class="pie-view v-all">
+                            <svg class="chart-svg" viewBox="0 0 500 265" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 170 132 L 170 42 A 90 90 0 0 1 222.9 204.8 Z" fill="#2563eb" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 222.9 204.8 A 90 90 0 0 1 80.7 120.7 Z" fill="#8b5cf6" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 80.7 120.7 A 90 90 0 0 1 126.6 53.2 Z" fill="#0d9488" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 126.6 53.2 A 90 90 0 0 1 170 42 Z" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+
+                                <text x="222" y="116" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">40%</text>
+                                <text x="150" y="185" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">33%</text>
+                                <text x="118" y="96" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">19%</text>
+                                <text x="152" y="68" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">8%</text>
+
+                                <g font-size="13" fill="#1e293b" font-family="sans-serif">
+                                    <rect x="290" y="68" width="14" height="14" rx="3" fill="#2563eb" />
+                                    <text x="312" y="80" font-weight="bold">品牌官網 / APP (40%)</text>
+                                    <rect x="290" y="106" width="14" height="14" rx="3" fill="#8b5cf6" />
+                                    <text x="312" y="118" font-weight="bold">社群代購 / 選貨平台 (33%)</text>
+                                    <rect x="290" y="144" width="14" height="14" rx="3" fill="#0d9488" />
+                                    <text x="312" y="156" font-weight="bold">週末赴台北實體潮店 (19%)</text>
+                                    <rect x="290" y="182" width="14" height="14" rx="3" fill="#f59e0b" />
+                                    <text x="312" y="194" font-weight="bold">宜蘭在地 / 二手社團 (8%)</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="pie-view v-jac">
+                            <svg class="chart-svg" viewBox="0 0 500 265" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 170 132 L 170 42 A 90 90 0 0 1 251.4 170.3 Z" fill="#2563eb" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 251.4 170.3 A 90 90 0 0 1 136.9 215.7 Z" fill="#8b5cf6" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 136.9 215.7 A 90 90 0 0 1 136.9 48.3 Z" fill="#0d9488" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 136.9 48.3 A 90 90 0 0 1 170 42 Z" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+
+                                <text x="218" y="106" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">32%</text>
+                                <text x="190" y="186" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">24%</text>
+                                <text x="115" y="135" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">38%</text>
+                                <text x="156" y="66" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">6%</text>
+
+                                <g font-size="13" fill="#1e293b" font-family="sans-serif">
+                                    <rect x="290" y="68" width="14" height="14" rx="3" fill="#2563eb" />
+                                    <text x="312" y="80" font-weight="bold">品牌官網 / APP (32%)</text>
+                                    <rect x="290" y="106" width="14" height="14" rx="3" fill="#8b5cf6" />
+                                    <text x="312" y="118" font-weight="bold">社群代購 / 選貨平台 (24%)</text>
+                                    <rect x="290" y="144" width="14" height="14" rx="3" fill="#0d9488" />
+                                    <text x="312" y="156" font-weight="bold">週末赴台北實體潮店 (38%)</text>
+                                    <rect x="290" y="182" width="14" height="14" rx="3" fill="#f59e0b" />
+                                    <text x="312" y="194" font-weight="bold">宜蘭在地 / 二手社團 (6%)</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="pie-view v-tee">
+                            <svg class="chart-svg" viewBox="0 0 500 265" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 170 132 L 170 42 A 90 90 0 0 1 197.8 217.6 Z" fill="#2563eb" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 197.8 217.6 A 90 90 0 0 1 100.7 74.6 Z" fill="#8b5cf6" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 100.7 74.6 A 90 90 0 0 1 126.6 53.2 Z" fill="#0d9488" stroke="#fff" stroke-width="2" />
+                                <path d="M 170 132 L 126.6 53.2 A 90 90 0 0 1 170 42 Z" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+
+                                <text x="222" y="125" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">45%</text>
+                                <text x="125" y="160" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">41%</text>
+                                <text x="124" y="80" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">6%</text>
+                                <text x="152" y="66" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">8%</text>
+
+                                <g font-size="13" fill="#1e293b" font-family="sans-serif">
+                                    <rect x="290" y="68" width="14" height="14" rx="3" fill="#2563eb" />
+                                    <text x="312" y="80" font-weight="bold">品牌官網 / APP (45%)</text>
+                                    <rect x="290" y="106" width="14" height="14" rx="3" fill="#8b5cf6" />
+                                    <text x="312" y="118" font-weight="bold">社群代購 / 選貨平台 (41%)</text>
+                                    <rect x="290" y="144" width="14" height="14" rx="3" fill="#0d9488" />
+                                    <text x="312" y="156" font-weight="bold">週末赴台北實體潮店 (6%)</text>
+                                    <rect x="290" y="182" width="14" height="14" rx="3" fill="#f59e0b" />
+                                    <text x="312" y="194" font-weight="bold">宜蘭在地 / 二手社團 (8%)</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="insight-bar pie-note n-all">
+                        <strong>📊 通路洞察（整體單品）：</strong>由於宜蘭本地大型潮牌旗艦店較少，高達 73% 的消費集中於線上官網與社群選貨，另有 19% 會利用週末搭客運前往台北實體門市試穿。
+                    </div>
+                    <div class="insight-bar pie-note n-jac">
+                        <strong>🧥 通路洞察（高單價機能外套）：</strong>單價超過 3,500 元的外套，週末赴台北實體潮店試穿比例大幅飆升至 38%，顯示高單價單品仍仰賴實體版型與材質確認。
+                    </div>
+                    <div class="insight-bar pie-note n-tee">
+                        <strong>👕 通路洞察（日常平價潮 T / 配件）：</strong>單價較低、版型容錯率高的短袖潮 T 與老帽，有 86% 直接在官網免運日或社群選貨平台下單。
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 5: 問題與討論 -->
+            <section class="slide-page page-5">
+                <div>
+                    <div class="slide-header">
+                        <h2><span class="num-tag">04</span>問題與討論（點擊題目展開／預算策略模擬）</h2>
+                    </div>
+
+                    <details class="qa-card" open>
+                        <summary>Q1：為什麼宜大學生把「機能防潑水」看得比「品牌聯名」更重要？</summary>
+                        <div class="qa-body">
+                            宜蘭秋冬多雨且濕冷，對騎機車往返神農路與租屋處的學生而言，一般純棉潮牌連帽衫一旦淋雨極難乾透。因此<strong>「機能潮流（Urban Outdoor / Gorpcore）」</strong>（如防風防潑水衝鋒衣、多口袋工裝褲）能同時滿足「上課通勤實用性」與「街頭穿搭帥氣度」，產生最高的消費認同。
+                        </div>
+                    </details>
+
+                    <details class="qa-card">
+                        <summary>Q2：線上購買佔比超過七成，實體潮流店在宜蘭或台北還有優勢嗎？</summary>
+                        <div class="qa-body">
+                            切換「高單價機能外套」數據可發現，單價超過 3,500 元的外套，實體試穿比例會大幅上升至 38%。主因是潮流服飾版型普遍偏寬大（Oversized），且防水塗層與布料挺度必須親手觸摸確認，因此<strong>「線上看款、週末赴台北實體試穿」</strong>成為宜大學生最常見的 OMO 消費路徑。
+                        </div>
+                    </details>
+
+                    <div class="sim-panel">
+                        <strong>🎛️ 互動模擬：點選宜大學生「每月潮流治裝預算」，檢視對應消費策略</strong>
+                        <input type="radio" name="moneyOpt" id="m-low" class="state-ctrl">
+                        <input type="radio" name="moneyOpt" id="m-mid" class="state-ctrl" checked>
+                        <input type="radio" name="moneyOpt" id="m-high" class="state-ctrl">
+
+                        <div class="filter-row" style="margin-top: 10px;">
+                            <label for="m-low" class="opt-btn">NT$ 1,500 以下（精省型）</label>
+                            <label for="m-mid" class="opt-btn">NT$ 2,000 ~ 4,000（主流型）</label>
+                            <label for="m-high" class="opt-btn">NT$ 5,000 以上（重度玩家）</label>
+                        </div>
+
+                        <div class="sim-grid sim-view v-low">
+                            <div class="sim-col"><span>主力鎖定單品</span><strong>平價寬版素T / 街頭老帽</strong></div>
+                            <div class="sim-col"><span>最可能購買通路</span><strong>蝦皮選貨店 / 二手社團挖寶</strong></div>
+                            <div class="sim-col"><span>決策關鍵因子</span><strong>高 CP 值與免運折扣門檻</strong></div>
+                        </div>
+
+                        <div class="sim-grid sim-view v-mid">
+                            <div class="sim-col"><span>主力鎖定單品</span><strong>台灣新銳潮牌帽T / 防潑水工裝褲</strong></div>
+                            <div class="sim-col"><span>最可能購買通路</span><strong>品牌官網免運 / 社群代購平台</strong></div>
+                            <div class="sim-col"><span>決策關鍵因子</span><strong>寬鬆版型剪裁與日常耐穿度</strong></div>
+                        </div>
+
+                        <div class="sim-grid sim-view v-high">
+                            <div class="sim-col"><span>主力鎖定單品</span><strong>Gorpcore 機能衝鋒衣 / 限量聯名鞋</strong></div>
+                            <div class="sim-col"><span>最可能購買通路</span><strong>週末赴台北實體潮店 / 官網抽籤</strong></div>
+                            <div class="sim-col"><span>決策關鍵因子</span><strong>品牌稀缺性與頂級防水機能</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 6: 結論與心得 -->
+            <section class="slide-page page-6">
+                <div>
+                    <div class="slide-header">
+                        <h2><span class="num-tag">05</span>結論與心得（含課程評量報告重點）</h2>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="box-card">
+                            <h3>📌 研究結論與行銷建議</h3>
+                            <ul>
+                                <li><strong>在地化選品策略：</strong>針對宜蘭大學族群，潮流品牌應主打「防潑水、輕量化、寬鬆層次穿搭」的機能單品，比單純強調聯名更具吸引力。</li>
+                                <li><strong>數位與線下導流：</strong>強化 IG / Threads 實穿尺寸對照表，降低學生網購退換貨門檻，並於開學季推出校園團購免運優惠。</li>
+                            </ul>
+                        </div>
+                        <div class="box-card">
+                            <h3>💡 AI Prompt 統計製作心得</h3>
+                            <ul>
+                                <li><strong>從「問答案」到「下規格」：</strong>透過明確定義資料類別、圖表類型（長條圖 vs. 圓餅圖）與互動邏輯，讓統計網頁成為能輔助決策的簡報工具。</li>
+                                <li><strong>純 CSS 互動簡報架構：</strong>學會運用純 CSS 狀態機控制單頁翻頁與圖表切換，在任何無腳本環境下都能如投影片般操作。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="eval-grid">
+                        <div class="eval-card">
+                            <strong>1. 使用 AI 工具</strong>
+                            <span>運用生成式 AI 撰寫完整 HTML5、純 CSS 簡報翻頁系統與 SVG 向量圖表。</span>
+                        </div>
+                        <div class="eval-card">
+                            <strong>2. 下達指令策略</strong>
+                            <span>套用「宜大在地情境＋模擬數據＋圖表規範＋互動篩選＋簡報分頁」明確規格。</span>
+                        </div>
+                        <div class="eval-card">
+                            <strong>3. 困難與解決</strong>
+                            <span>手機預覽器封鎖 JavaScript 導致無法翻頁，改用「純 CSS 單選狀態機」實現真簡報翻頁。</span>
+                        </div>
+                        <div class="eval-card">
+                            <strong>4. 自學重點說明</strong>
+                            <span>學會設計可切換樣本族群（通勤族／住宿生）與消費品項的互動式統計簡報。</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 底部簡報「上一頁 / 下一頁」控制列 -->
+        <footer class="deck-footer">
+            <div class="footer-group footer-1">
+                <span class="nav-arrow disabled">← 上一頁</span>
+                <span class="page-counter">投影片 1 / 6</span>
+                <label for="s2" class="nav-arrow">下一頁 →</label>
+            </div>
+            <div class="footer-group footer-2">
+                <label for="s1" class="nav-arrow">← 上一頁</label>
+                <span class="page-counter">投影片 2 / 6</span>
+                <label for="s3" class="nav-arrow">下一頁 →</label>
+            </div>
+            <div class="footer-group footer-3">
+                <label for="s2" class="nav-arrow">← 上一頁</label>
+                <span class="page-counter">投影片 3 / 6</span>
+                <label for="s4" class="nav-arrow">下一頁 →</label>
+            </div>
+            <div class="footer-group footer-4">
+                <label for="s3" class="nav-arrow">← 上一頁</label>
+                <span class="page-counter">投影片 4 / 6</span>
+                <label for="s5" class="nav-arrow">下一頁 →</label>
+            </div>
+            <div class="footer-group footer-5">
+                <label for="s4" class="nav-arrow">← 上一頁</label>
+                <span class="page-counter">投影片 5 / 6</span>
+                <label for="s6" class="nav-arrow">下一頁 →</label>
+            </div>
+            <div class="footer-group footer-6">
+                <label for="s5" class="nav-arrow">← 上一頁</label>
+                <span class="page-counter">投影片 6 / 6</span>
+                <span class="nav-arrow disabled">已至末頁</span>
+            </div>
+        </footer>
+    </div>
+
+</body>
+</html>
